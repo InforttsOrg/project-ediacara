@@ -1,0 +1,95 @@
+name: Deploy Ediacara Public Site and Console
+
+on:
+  push:
+    branches: [main, live]
+    paths:
+      - "dashboard/**"
+      - "site/**"
+      - "src/**"
+      - "wrangler.jsonc"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "scripts/ensure-pages-projects.sh"
+      - "scripts/configure-pages-domains.sh"
+      - ".github/workflows/deploy-frontend.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove unavailable shared checkout
+        run: rm -rf shared
+      - uses: actions/checkout@v4
+        with:
+          repository: InforttsOrg/shared
+          token: ${{ secrets.GH_PAT || github.token }}
+          path: shared
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build Ediacara console
+        working-directory: dashboard
+        run: |
+          flutter pub get
+          flutter build web --release --base-href "/" --no-tree-shake-icons \
+            --dart-define=API_ORIGIN=https://ediacara.infortts.workers.dev
+
+      - name: Require Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo 'CLOUDFLARE_API_TOKEN is required'; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'CLOUDFLARE_ACCOUNT_ID is required'; exit 1; }
+
+      - name: Install Worker tooling
+        run: pnpm install --frozen-lockfile
+
+      - name: Ensure Pages projects use live for production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash scripts/ensure-pages-projects.sh
+
+      - name: Deploy public site
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=ediacara-public --branch=${{ github.ref_name }}
+      - name: Deploy console
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dashboard/build/web --project-name=ediacara-console --branch=${{ github.ref_name }}
+      - name: Deploy API Worker on live
+        if: github.ref_name == 'live'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.jsonc
+
+      - name: Configure production domains
+        if: github.ref_name == 'live'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        run: bash scripts/configure-pages-domains.sh

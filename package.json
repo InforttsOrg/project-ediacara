@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev --port 9904",
     "start": "wrangler dev --port 9904",
-    "build:ui": "cd dashboard && flutter build web --release && rm -rf ../public && cp -R build/web ../public",
+    "build:ui": "cd dashboard && flutter build web --release",
     "build:ui:check": "cd dashboard && flutter analyze --no-fatal-infos && flutter test",
     "dev:ui": "cd dashboard && flutter run -d web-server --web-port 9909",
     "deploy": "npm run build:ui && wrangler deploy",

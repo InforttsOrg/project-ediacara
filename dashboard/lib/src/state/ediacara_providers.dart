@@ -6,7 +6,11 @@ import '../data/ediacara_api.dart';
 
 /// Overridable so tests never touch the network.
 final ediacaraApiProvider = Provider<EdiacaraApi>((ref) {
-  final api = EdiacaraApi();
+  const apiOrigin = String.fromEnvironment(
+    'API_ORIGIN',
+    defaultValue: 'https://ediacara.infortts.workers.dev',
+  );
+  final api = EdiacaraApi(origin: apiOrigin);
   ref.onDispose(api.close);
   return api;
 });
