@@ -21,7 +21,12 @@ ensure_project() {
   fi
   [[ "$status" == "200" ]] || { cat "$response_file" >&2; exit 1; }
   production_branch="$(jq -r '.result.production_branch // empty' "$response_file")"
-  [[ "$production_branch" == "live" ]] || { echo "${project} Pages production branch must be live." >&2; exit 1; }
+  if [[ "$production_branch" != "live" ]]; then
+    curl --fail-with-body --silent --show-error --request PATCH \
+      "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${project}" \
+      --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" --header "Content-Type: application/json" \
+      --data '{"production_branch":"live"}' >/dev/null
+  fi
 }
 
 ensure_project ediacara-public
