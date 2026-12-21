@@ -3,19 +3,15 @@
  * Maps real-time market sentiment to procedural classical music compositions.
  */
 
-interface Env {
-	/** The built Flutter console in `public/`. */
-	ASSETS: Fetcher;
-}
-
 export default {
-	async fetch(request: Request, env: Env): Promise<Response> {
+	async fetch(request: Request): Promise<Response> {
 		const url = new URL(request.url);
 
-		// 1. API: Get Musical Parameters based on Sentiment.
-		//    The console calls this same-origin, so it must stay ahead of the
-		//    asset server (see run_worker_first in wrangler.jsonc).
+		// The console calls the API Worker at its workers.dev URL.
 		if (url.pathname === "/api/composition") {
+			if (request.method === "OPTIONS") {
+				return new Response(null, { status: 204, headers: corsHeaders() });
+			}
 			const ticker = url.searchParams.get("ticker") || "GLOBAL";
 			const sentiment = await fetchSentiment(ticker);
 			const composition = generateComposition(sentiment);
@@ -23,20 +19,10 @@ export default {
 				headers: {
 					"Content-Type": "application/json",
 					"Cache-Control": "no-store",
+					...corsHeaders(),
 				},
 			});
 		}
-
-		// 2. Everything else is the Flutter console. Fetched through ASSETS so
-		//    the Worker can attach a CSP tight enough for a third-party-free
-		//    app while still allowing CanvasKit (wasm-unsafe-eval, blob:).
-		if (url.pathname === "/" || url.pathname === "/index.html") {
-			return uiPage(env);
-		}
-
-		// 3. Static assets (JS, canvaskit, manifest, icons…).
-		const asset = await env.ASSETS.fetch(request);
-		if (asset.status !== 404) return asset;
 
 		return new Response("Not Found", {
 			status: 404,
@@ -45,37 +31,14 @@ export default {
 	},
 };
 
-/** Serves `public/index.html` under the console's security headers. */
-async function uiPage(env: Env): Promise<Response> {
-	const asset = await env.ASSETS.fetch(new Request("http://placeholder/index.html"));
-	if (asset.status !== 200) {
-		return new Response("UI not built. Run `npm run build:ui`.", {
-			status: 503,
-			headers: { "Content-Type": "text/plain; charset=utf-8" },
-		});
-	}
-	const html = await asset.text();
-	return new Response(html, {
-		headers: {
-			"Content-Type": "text/html; charset=utf-8",
-			"Content-Security-Policy": [
-				"default-src 'self'",
-				// CanvasKit needs to eval WASM and hand out blob: workers.
-				"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:",
-				"style-src 'self' 'unsafe-inline'",
-				"img-src 'self' data: blob:",
-				"font-src 'self' data:",
-				"connect-src 'self'",
-				"manifest-src 'self'",
-				"worker-src 'self' blob:",
-				"base-uri 'self'",
-				"form-action 'none'",
-				"frame-ancestors 'none'",
-			].join("; "),
-			"Referrer-Policy": "no-referrer",
-			"X-Content-Type-Options": "nosniff",
-		},
-	});
+
+function corsHeaders(): HeadersInit {
+	return {
+		"Access-Control-Allow-Origin": "https://console.ediacara.infortts.site",
+		"Access-Control-Allow-Methods": "GET, OPTIONS",
+		"Access-Control-Allow-Headers": "Content-Type",
+		"Vary": "Origin",
+	};
 }
 
 async function fetchSentiment(ticker: string) {

@@ -1,4 +1,4 @@
-import { env, SELF } from "cloudflare:test";
+import { SELF } from "cloudflare:test";
 import { describe, it, expect } from "vitest";
 import worker from "../src";
 
@@ -6,7 +6,7 @@ async function call(path: string) {
 	const request = new Request<unknown, IncomingRequestCfProperties>(
 		`http://example.com${path}`,
 	);
-	return worker.fetch(request, env);
+	return worker.fetch(request);
 }
 
 describe("Ediacara", () => {
@@ -14,6 +14,9 @@ describe("Ediacara", () => {
 		it("returns a composition for GLOBAL", async () => {
 			const response = await call("/api/composition?ticker=GLOBAL");
 			expect(response.status).toBe(200);
+			expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
+				"https://console.ediacara.infortts.site",
+			);
 			expect(response.headers.get("Content-Type")).toMatch(
 				/application\/json/,
 			);
@@ -87,50 +90,21 @@ describe("Ediacara", () => {
 		});
 	});
 
-	describe("GET /", () => {
-		it("serves the Flutter console with a self-only CSP", async () => {
-			const response = await call("/");
-			expect(response.status).toBe(200);
-			expect(response.headers.get("Content-Type")).toMatch(/text\/html/);
-
-			const csp = response.headers.get("Content-Security-Policy") ?? "";
-			expect(csp).toContain("default-src 'self'");
-			// CanvasKit needs WASM eval + blob workers; nothing third-party.
-			expect(csp).toContain("'wasm-unsafe-eval'");
-			expect(csp).toContain("blob:");
-			expect(csp).toContain("frame-ancestors 'none'");
-			expect(csp).not.toContain("https://");
-			expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
-			expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
-
-			// The wordmark is painted by Flutter, so assert on the shell: the
-			// branded <title> and the bootstrap script that boots the app.
-			const html = await response.text();
-			expect(html).toContain("<title>Project Ediacara");
-			expect(html).toContain("flutter_bootstrap.js");
+	describe("API-only Worker", () => {
+		it("does not serve the public site or console shell", async () => {
+			expect((await call("/")).status).toBe(404);
+			expect((await call("/index.html")).status).toBe(404);
+			expect((await SELF.fetch("http://example.com/flutter_bootstrap.js")).status).toBe(404);
 		});
 
-		it("also answers /index.html directly", async () => {
-			const response = await call("/index.html");
-			expect(response.status).toBe(200);
-			expect(response.headers.get("Content-Security-Policy")).toContain(
-				"default-src 'self'",
+		it("answers console CORS preflight requests", async () => {
+			const response = await worker.fetch(
+				new Request("http://example.com/api/composition", { method: "OPTIONS" }),
 			);
-		});
-	});
-
-	describe("static assets", () => {
-		it("serves the Flutter bootstrap script", async () => {
-			const response = await SELF.fetch("http://example.com/flutter_bootstrap.js");
-			expect(response.status).toBe(200);
-			expect(response.headers.get("Content-Type")).toMatch(/javascript/);
-		});
-
-		it("serves the web manifest", async () => {
-			const response = await SELF.fetch("http://example.com/manifest.json");
-			expect(response.status).toBe(200);
-			const manifest = (await response.json()) as { short_name: string };
-			expect(manifest.short_name).toBe("Ediacara");
+			expect(response.status).toBe(204);
+			expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
+				"https://console.ediacara.infortts.site",
+			);
 		});
 	});
 

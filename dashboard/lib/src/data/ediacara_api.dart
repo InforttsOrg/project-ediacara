@@ -14,8 +14,7 @@ class ApiException implements Exception {
   String toString() => 'ApiException($statusCode): $message';
 }
 
-/// Talks to the same-origin Worker. The app is served by the same Worker that
-/// answers `/api/composition`, so there is no base URL to configure.
+/// Talks to the Ediacara API Worker from the separately hosted console.
 class EdiacaraApi {
   EdiacaraApi({http.Client? client, this.origin})
     : _client = client ?? http.Client();
