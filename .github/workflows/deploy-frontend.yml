@@ -31,6 +31,17 @@ jobs:
           token: ${{ secrets.GH_PAT || github.token }}
           path: shared
 
+      - name: Link shared package to Flutter dependency path
+        shell: bash
+        run: |
+          expected="$GITHUB_WORKSPACE/../shared"
+          if [[ -f "$expected/pubspec.yaml" ]]; then exit 0; fi
+          if [[ -e "$expected" ]]; then
+            echo "Expected shared package path exists but is invalid: $expected" >&2
+            exit 1
+          fi
+          ln -s "$GITHUB_WORKSPACE/shared" "$expected"
+
       - uses: pnpm/action-setup@v4
         with:
           version: 9
