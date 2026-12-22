@@ -89,8 +89,8 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dashboard/build/web --project-name=ediacara-console --branch=${{ github.ref_name }}
-      - name: Deploy API Worker on live
-        if: github.ref_name == 'live'
+      - name: Deploy API Worker on production
+        if: github.ref_name == 'main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -98,7 +98,7 @@ jobs:
           command: deploy --config wrangler.jsonc
 
       - name: Configure production domains
-        if: github.ref_name == 'live'
+        if: github.ref_name == 'main'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
