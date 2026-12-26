@@ -1,5 +1,13 @@
 # Ediacara
 
+<!-- github-badges:start -->
+[![Stars](https://img.shields.io/github/stars/InforttsOrg/project-ediacara?style=flat-square&logo=github)](https://github.com/InforttsOrg/project-ediacara/stargazers) [![Forks](https://img.shields.io/github/forks/InforttsOrg/project-ediacara?style=flat-square&logo=github)](https://github.com/InforttsOrg/project-ediacara/network/members) [![Watchers](https://img.shields.io/github/watchers/InforttsOrg/project-ediacara?style=flat-square&logo=github)](https://github.com/InforttsOrg/project-ediacara/watchers) [![Issues](https://img.shields.io/github/issues/InforttsOrg/project-ediacara?style=flat-square)](https://github.com/InforttsOrg/project-ediacara/issues) [![Pull Requests](https://img.shields.io/github/issues-pr/InforttsOrg/project-ediacara?style=flat-square)](https://github.com/InforttsOrg/project-ediacara/pulls) [![Contributors](https://img.shields.io/github/contributors/InforttsOrg/project-ediacara?style=flat-square)](https://github.com/InforttsOrg/project-ediacara/graphs/contributors)
+
+[![Last Commit](https://img.shields.io/github/last-commit/InforttsOrg/project-ediacara?style=flat-square)](https://github.com/InforttsOrg/project-ediacara/commits) [![Commit Activity](https://img.shields.io/github/commit-activity/m/InforttsOrg/project-ediacara?style=flat-square)](https://github.com/InforttsOrg/project-ediacara/pulse) [![Top Language](https://img.shields.io/github/languages/top/InforttsOrg/project-ediacara?style=flat-square)](https://github.com/InforttsOrg/project-ediacara) [![Repo Size](https://img.shields.io/github/repo-size/InforttsOrg/project-ediacara?style=flat-square)](https://github.com/InforttsOrg/project-ediacara) [![License](https://img.shields.io/github/license/InforttsOrg/project-ediacara?style=flat-square)](https://github.com/InforttsOrg/project-ediacara) [![Release](https://img.shields.io/github/v/release/InforttsOrg/project-ediacara?include_prereleases&style=flat-square)](https://github.com/InforttsOrg/project-ediacara/releases) [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/InforttsOrg/project-ediacara/pulls)
+
+[![CI: Deploy Frontend](https://github.com/InforttsOrg/project-ediacara/actions/workflows/deploy-frontend.yml/badge.svg)](https://github.com/InforttsOrg/project-ediacara/actions/workflows/deploy-frontend.yml)
+<!-- github-badges:end -->
+
 **Market Sentiment Symphony** on Cloudflare Workers. Maps live market sentiment to procedural
 classical music: the Worker turns a ticker into a key, scale, tempo and mood, and the console
 synthesises it.
@@ -126,3 +134,27 @@ Verification recipe: `wrangler dev --port <p>`, then in Playwright check console
 errors, click the `flt-semantics-placeholder` to build the semantics tree, and
 assert on `flt-semantics` `innerText` (CanvasKit renders to canvas, so
 `document.body.innerText` is empty).
+
+<!-- github-insights:start -->
+
+---
+
+## Star History
+
+<a href="https://star-history.com/#InforttsOrg/project-ediacara&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=InforttsOrg/project-ediacara&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=InforttsOrg/project-ediacara&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=InforttsOrg/project-ediacara&type=Date" />
+  </picture>
+</a>
+
+## Contributors & Activity
+
+<a href="https://github.com/InforttsOrg/project-ediacara/graphs/contributors">
+  <img alt="Contributors" src="https://contrib.rocks/image?repo=InforttsOrg/project-ediacara" />
+</a>
+
+- [Pulse & Summary](https://github.com/InforttsOrg/project-ediacara/pulse) · [Commit Activity](https://github.com/InforttsOrg/project-ediacara/graphs/commit-activity) · [Contributors Graph](https://github.com/InforttsOrg/project-ediacara/graphs/contributors) · [Network Graph](https://github.com/InforttsOrg/project-ediacara/network) · [Issues](https://github.com/InforttsOrg/project-ediacara/issues) · [Pull Requests](https://github.com/InforttsOrg/project-ediacara/pulls)
+
+<!-- github-insights:end -->
